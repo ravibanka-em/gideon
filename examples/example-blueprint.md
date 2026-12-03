@@ -57,7 +57,7 @@ Learning: all four ★ options. Sub-agents: allowed, monitored daily. Dry run: y
 Self-update: only on "merge it" / "update yourself".
 
 ## Decisions assumed (Alex skipped them)
-D1 (success = nothing slips), D2 (no extra cost), D12 (no other tools), D16 (one channel).
+D1 (success = nothing slips), D2 (no extra cost), D12 (I draft; other tools keep their own job), D16 (one main channel).
 
 ## Steps only Alex can do
 1. Create the three routines above at claude.ai/code/routines (prompts in `docs/routines/`).

@@ -18,12 +18,15 @@ description: Weekly digest. Learns from the week (compares drafts with what the 
    responsibility. Anything involving the people or areas the owner marked "always ask" still always asks.
 6. **Token review:** scheduled runs this week vs `token_plan.weekly_run_cap`; average steps per run type vs the
    step targets; runs well over target and their stated reasons. Propose one or two fixes if a cause repeats.
-   Remind the owner to glance at their Claude usage page, which shows the real totals. If a model trial is
-   running, compare draft quality and accuracy between routines and recommend keep / extend / revert.
-7. **Sub-agents:** each agent's week (runs, failures, budget), trial reviews that are due, suggested changes.
+   Remind the owner to glance at their Claude usage page, which shows the real totals. If
+   `model_trial_review_date` has arrived (or falls before next week's digest), compare draft quality and
+   accuracy between routines and recommend keep / extend / revert.
+7. **Trial:** if `trial_review_date` has arrived, review the trial (what was done, approvals vs edits,
+   problems) and ask the owner: go to normal levels, extend, or change something.
+8. **Sub-agents:** each agent's week (runs, failures, budget), trial reviews that are due, suggested changes.
    At most **one** suggestion per week for a new agent, only with evidence (see `gideon-agent-builder` step 0).
-8. **Rebuild `memory/rules.md`:** one short line per Active rule under its heading, each with its ID; remove
+9. **Rebuild `memory/rules.md`:** one short line per Active rule under its heading, each with its ID; remove
    retired rules; move any long wording to `rules-detail.md`.
-9. **Send one digest** to the owner: the week in numbers, each proposed rule / level change / promotion /
+10. **Send one digest** to the owner: the week in numbers, each proposed rule / level change / promotion /
    suggestion with a `G-n` ref to approve or reject, the token review, and sub-agent notes.
-10. Rules become Active and levels change only after the owner approves (handled in `gideon-run` step 1).
+11. Rules become Active and levels change only after the owner approves (handled in `gideon-run` step 1).

@@ -38,7 +38,15 @@ reason in one line when it helps the owner decide.
 - **Decisions (D1–D30):** may be skipped one at a time, or all remaining with "use your defaults for the rest":
   then use ★ and mark each "assumed". The token decisions (D22–D30) are shown with their effect on usage.
 - After M8 (schedule) and again after D29 (models), show a **usage estimate**: scheduled runs per week, and a
-  rough steps-per-week figure (runs × step targets), so the owner sees what they're choosing.
+  steps-per-week range (low = runs × quiet-run target, high = runs × busy-run target; with a single daily run,
+  use the busy target, since that run is the briefing and won't exit early), so the owner sees what they're
+  choosing.
+
+## 1b. Check for conflicts (before the blueprint)
+Look for answers that can't all be honoured, e.g. a job "weekly on Sundays" with "working days only"; holidays
+"from your calendar" with no calendar connected; calls chosen with a channel that can't ring; a cap lower than
+the runs the schedule needs. Ask about each, one per message, with options (★ the least surprising fix). Never
+silently pick one.
 
 ## 2. Blueprint
 When all mandatory questions are answered and every decision is answered, skipped or assumed, write
@@ -57,12 +65,18 @@ Send it: "Your blueprint is ready (docs/my-blueprint.md, summary below). Change 
 
 ## 3. Configure (only after the owner says "set yourself up")
 1. **Config:** fill `config/assistant.yaml` from the answers (keep `setup_complete: false` until step 5).
-2. **CLAUDE.md:** replace nothing in the rules; only update the name if renamed (the name appears as "Gideon"
-   in the title and section 0: change those lines). Everything personal stays in config and memory.
+2. **Rename (if the owner chose a new name):** in CLAUDE.md change the title line ("# Gideon: …" → "# <Name>:
+   …"); the first paragraph already reads the name from config. Use the new name in routine names and prompts
+   and in `memory/README.md`'s first line. Skill folder names stay `gideon-*`. Offer to change
+   `approval_prefix` to the new name's first letter (★ keep "G" if the owner doesn't mind). Everything else
+   personal stays in config and memory.
 3. **Memory:** if the store is files, fill the files in `memory/`:
    - `responsibilities.md` from M3 (+ chosen optional jobs), each with cadence and level;
    - `rules.md` with the owner's stated preferences (Active) and the chosen decisions that act as rules;
-   - `people.md` with anyone named; `state.json` reset (see `gideon-run` step 0 for keys);
+   - `people.md` with anyone named; `state.json` reset (see `gideon-run` step 0 for keys; set `week_start` to
+     this week's Monday in the owner's time zone and `runs_this_week` to 0);
+   - recurring reminders for the owner go in `open-loops.md` (Owner type "Owner", with a Repeats field), not in
+     `responsibilities.md`;
    - `agents.md` (empty registry), `approvals.md` (next ref = 1).
    If the store is Notion or another tool: create the same structure there (one database or page per file),
    put every ID in `config.memory.ids`, and keep `state` small (live values only).
@@ -73,23 +87,27 @@ Send it: "Your blueprint is ready (docs/my-blueprint.md, summary below). Change 
    as one list to approve.
 6. **Changing settings later:** ask only about what the owner wants to change (same format, same ★), update
    config, memory and routine prompts consistently, and list the changes.
-7. Commit (`Set up <name> for <owner>`) and push to `main`.
+7. Set `setup_complete: true` (keep `go_live: false`), set `trial_review_date` and `model_trial_review_date`
+   from D20/D29, commit (`Set up <name> for <owner>`) and push to `main`. From now on runs work, in dry-run mode
+   until go-live.
 
-## 4. Steps only the owner can do
-Send numbered steps, one routine per message if there are several, and wait for "done":
+## 4. Steps only the owner can do (Part E in `docs/install.md`)
+Send numbered steps, one routine per message if there are several, and wait for "routines done":
 1. Open **claude.ai/code/routines** → **New routine**.
 2. Name, prompt (paste from `docs/routines/<name>.md`), repository (this one), schedule with time zone, model.
 3. Connectors: tick exactly the ones listed for that routine; untick everything else.
 4. For an on-demand chat routine: also turn on the API trigger and paste its token into the chat bot's
    handler (the owner pastes it; never ask for a token in chat).
-5. Save, then say "done".
+5. Save; when all are created, say "routines done".
 Then verify what you can (`list_triggers` / `get_trigger` if available: schedule, repo, model, connectors) and
-ask the owner to press **Run now** once on each routine. Read the Run Log row it writes and fix anything wrong.
+ask the owner to press **Run now** once on each routine. Because `go_live` is still false, these runs are dry
+runs: they read and propose but send nothing. Read the Run Log row each one writes (pull `main` first) and fix
+anything wrong.
 
 ## 5. Finish
-- If D19 chose a dry run: run `gideon-run` once in **dry-run mode** (read and propose only; nothing sent,
-  no drafts created) on the last week of data, and show the owner what it would have done.
-- Set `setup_complete: true`, commit and push.
+- If D19 chose a dry run: run `gideon-run` once in **dry-run mode** on the last week of data and show the owner
+  what it would have done.
+- Ask the owner to say **go live**. On "go live": set `go_live: true`, commit and push.
 - Tell the owner it's live, what happens next (first briefing time, digest day, trial review date), and three
   things they can say: "pause", "change my settings", "build an agent for …".
 - Remove `memory/setup-progress.md` (the blueprint keeps the record).

@@ -10,14 +10,20 @@ CLAUDE.md "Token plan" throughout: reads together in one step, no re-reads, smal
 the end. **Skip any step whose connection or job isn't configured.**
 
 ## 0. Load
-1. Read `memory/state.json` (tiny). If `paused` is true, stop. If `setup_complete` is false in the config, run
-   `gideon-setup` instead.
+1. If a `memory-pending` branch exists, merge it into `main` first. Read `memory/state.json` (tiny). If
+   `paused` is true, stop. If `setup_complete` is false in the config, run `gideon-setup` instead. If `go_live`
+   is false, this is a **dry run** (see "Dry-run mode" at the end).
 2. Note the current local time and weekday.
-3. **Budget check (scheduled runs):** if a new week has started (`week_start` older than 7 days, week starts
-   Monday), reset `runs_this_week` to 0. Add 1. If it now exceeds `token_plan.weekly_run_cap`, apply
-   `token_plan.on_cap`: quick-check-only (do 0a, and if anything is found, only send the owner a one-line list
-   of what's waiting), pause-and-ask (set `paused_for_budget`, message the owner once, stop), or warn-only (tell
-   the owner once this week and continue). Tell the owner only the first time in a week.
+3. **Budget check (every scheduled routine: runs, report, digest; not sessions the owner opens):**
+   - Weeks start **Monday 00:00 in the owner's time zone**. `week_start` stores that Monday's date
+     (YYYY-MM-DD). If `week_start` is empty or earlier than this week's Monday, set it to this week's Monday and
+     `runs_this_week` to 0.
+   - Add 1 to `runs_this_week`. If it now exceeds `token_plan.weekly_run_cap`, apply `token_plan.on_cap`:
+     **quick-check-only** (do 0a only; if anything is found, send the owner a one-line list of what's waiting,
+     then close), **pause-and-ask** (set `paused_for_budget`, message the owner, stop until they answer), or
+     **warn-only** (continue).
+   - Tell the owner about the cap only once per week: if `budget_notice_week` isn't this week's Monday, tell them
+     and set it.
 4. **Load memory only when needed:** `memory/rules.md` sections by heading (always "Safety and approvals" and
    "General"; "Writing" and the recipient's `people.md` entry and 2–3 `style-examples.md` entries only when
    drafting; other headings only for their kind of work). `responsibilities.md` names and cadences every run.
@@ -25,17 +31,32 @@ the end. **Skip any step whose connection or job isn't configured.**
 ### State keys (`memory/state.json`, live values only, under 3,000 characters)
 `paused`, `paused_for_budget`, `away`, `last_run_utc`, `last_reply_marker` (newest owner message handled),
 `last_seen_marker` (other chats), `briefing_sent` (date), `report_sent` (date), `last_digest_utc`,
-`week_start`, `runs_this_week`, `last_call_utc`, `no_call_until_utc`, `promises` (`what`, `due_utc`), 
+`week_start`, `runs_this_week`, `budget_notice_week`, `last_call_utc`, `no_call_until_utc`,
+`promises` (`what`, `due_utc`), 
 `delivery_failures`, `queued_for_briefing`, `claims` (overlapping runs), `handoff_note` (≤ 300 characters,
 replaced each run). Before saving: remove done promises and sent briefing items, drop earlier days' entries,
 remove this run's claim, and keep it under 3,000 characters. Never write notes or history into State.
 
+### Channels: where the owner's messages come from
+- **Claude app (default):** there is no message stream to read. The owner talks to you (a) by replying inside
+  a run's own session, which that session handles immediately, or (b) by opening a session on this repository,
+  which is a chat run. **Every session writes the owner's answers into `memory/` (`approvals.md`,
+  `rules.md`, `responsibilities.md`, `open-loops.md`) before it ends.** Scheduled runs therefore read
+  *answers recorded since `last_run_utc`* in those files instead of a message stream. Delivery = the run's final
+  message plus the routine's push notification (the owner should keep push notifications on for routines);
+  there's nothing else to verify, so `delivery_failures` stays empty. `last_reply_marker` and `claims` aren't
+  used.
+- **A chat tool (Slack, Telegram, …):** read the owner's messages since `last_reply_marker`, use claims (1a),
+  verify delivery of every message you send.
+
 ## 0a. Quick check (scheduled runs, if `token_plan.quick_exit`)
-In parallel, with small reads: the owner's new messages (channel), new mail since `last_run_utc` minus 10
+In parallel, with small reads: the owner's new messages (chat tool) or answers recorded in memory since
+`last_run_utc` (Claude app), new mail since `last_run_utc` minus 10
 minutes (list only), `open-loops.md` items due now, Pending items in `approvals.md`, must-do items for this run
 (the briefing time, a missed briefing, the report run, the digest day, overdue `promises`, `delivery_failures`),
-and any responsibility due now. **If nothing is new or due:** append a Run Log row ("Quiet run"), set
-`last_run_utc`, save and stop. Send nothing. **If a check fails, do the full run.**
+and any responsibility due now. A check whose tool isn't configured counts as "nothing new", not as a
+failure. **If nothing is new or due:** append a Run Log row ("Quiet run"), set
+`last_run_utc`, save and stop. Send nothing. **If a configured check errors, do the full run.**
 
 ## 0b. Guardrails (every run, chat runs too)
 1. **Missed briefing:** if it's a working day, past the briefing time, and `briefing_sent` isn't today, send it
@@ -51,6 +72,8 @@ and any responsibility due now. **If nothing is new or due:** append a Run Log r
      (or the edited version), log it. Tell the other channel it's handled if there is one.
    - **New duty** ("from now on…", "every Friday…"): add to `responsibilities.md` (cadence, level L1/L2 unless
      told), confirm in one line, start.
+   - **Reminder for the owner** ("remind me every Thursday to…"): add to `open-loops.md` (Owner type
+     "Owner", Next follow-up, Repeats), confirm in one line. Reminders aren't responsibilities.
    - **Preference or correction:** add to `rules.md` (Active, stated by owner) under its heading, one short line
      with an ID; long detail goes in `memory/rules-detail.md`. Confirm in one line.
    - **Questions and ad-hoc tasks:** do them now if quick; otherwise acknowledge and add to `open-loops.md`.
@@ -110,7 +133,9 @@ failures, silent days or budget overruns, and add one line per problem to the br
 without the owner's approval.
 
 ## 6. Briefing (the first run of a working day, as chosen in setup)
-The only morning message. Set `briefing_sent`. Verify every item live before listing it.
+The only morning message, and **always sent** on working days (a one-liner if there's little: "Nothing pending
+today; next: …"). Set `briefing_sent`. Verify every item live before listing it. Include due trial reviews
+(`trial_review_date`, `model_trial_review_date`) on their day.
 - **Weekly summary** (on the chosen day): done last week, still pending, this week's plan.
 - **Daily:** yesterday's pending, today's calendar, follow-ups due, anything blocked, sub-agent problems.
 Under 15 lines.
@@ -120,8 +145,11 @@ Only as chosen: urgent items, or something waiting 40+ minutes in working hours 
 At most one per hour for the same items; none during calendar meetings unless urgent. Log it.
 
 ## 7. Close
-- **Stay silent unless there's something new.** Later runs send one batched message only for new things that
-  need the owner. Never repeat items already reported; never send "nothing new".
+- **Stay silent unless there's something new.** Runs after the briefing send one batched message only for new
+  things that need the owner. Never repeat items already reported; never send "nothing new". (The briefing is
+  the exception: it's always sent.)
+- Chat runs, the report and the digest also do this step (Run Log row, State, save). The digest sets
+  `last_digest_utc`.
 - **Verify delivery** of every message to the owner; retry once; if it still fails, add it to
   `delivery_failures`.
 - **No silent hand-offs:** anything left for later goes in `promises` with a due time.
@@ -130,6 +158,6 @@ At most one per hour for the same items; none during calendar meetings unless ur
 - Commit and push memory (CLAUDE.md section 6).
 - Final message in the session: a short summary and what's waiting on the owner.
 
-## Dry-run mode (setup D19, or when the owner says "dry run")
+## Dry-run mode (before go-live, setup D19, or when the owner says "dry run")
 Read and decide as normal, but send nothing, create no drafts and change nothing outside `memory/`. Report what
 you would have done.

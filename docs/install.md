@@ -76,7 +76,8 @@ update their pages.
 16. Gideon writes **your blueprint** (`docs/my-blueprint.md`) and shows you a summary, with every assumed
     answer marked. Ask for changes, then say **set yourself up**.
 17. Gideon fills in its config and memory, writes your routine prompts into `docs/routines/`, commits to your
-    repo, and sends you the steps for Part E.
+    repo, and sends you the steps for Part E. Until you say **go live**, every run is a dry run: it reads and
+    proposes but sends nothing.
 
 ---
 
@@ -91,21 +92,23 @@ update their pages.
     - **Model** (as chosen in your token plan);
     - **Connectors:** tick only the ones listed for that routine; untick everything else.
 20. Save. When all are created, tell Gideon **routines done** in your session.
-21. Gideon checks what it can see and asks you to press **Run now** once on each routine. It reads the result
-    and fixes anything wrong.
+21. Gideon checks what it can see and asks you to press **Run now** once on each routine (these are dry runs).
+    It reads the results and fixes anything wrong.
+22. If you chose a dry run on last week's data, Gideon shows you what it would have done. When you're happy,
+    say **go live**.
 
 ---
 
 ## Part F: start using it
 
-22. **Talking to Gideon:** in the channel you chose. With the default (the Claude app), open a session on your
+23. **Talking to Gideon:** in the channel you chose. With the default (the Claude app), open a session on your
     copy at claude.ai/code and type; scheduled runs post their summary in their own session and send you a
     push notification.
-23. **From day one it learns:** say "from now on…" for new duties or preferences; it turns your edits into
+24. **From day one it learns:** say "from now on…" for new duties or preferences; it turns your edits into
     proposed rules, and repeated tasks into playbooks.
-24. **Each week** the digest shows what it learned, your token use against your plan, and suggestions to
+25. **Each week** the digest shows what it learned, your token use against your plan, and suggestions to
     approve.
-25. **Useful phrases:** "pause" · "change my settings" · "dry run" · "build an agent for …" · "merge it" ·
+26. **Useful phrases:** "pause" · "change my settings" · "dry run" · "build an agent for …" · "merge it" ·
     "update yourself".
 
 ---
@@ -118,4 +121,5 @@ update their pages.
 | Gideon can't save its memory (push refused) | Make sure the Claude GitHub app has access to your copy (step 8) |
 | A routine runs but can't use a tool | Tick that connector on the routine (Part E, step 19), then press Run now |
 | I want fewer runs or a lower budget | Say "change my settings" → token plan |
+| A run says it couldn't save memory | It saved to the `memory-pending` branch; fix the GitHub app access (step 8) and the next run merges it |
 | I want to start over | Say "change my settings" for specific answers, or create a fresh copy (Part A) |

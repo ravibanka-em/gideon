@@ -1,14 +1,17 @@
 # Gideon configuration. Filled in by the gideon-setup skill; change it by saying "change my settings".
 # Never put passwords, tokens or API keys in this file: it lives in your repository.
 
-setup_complete: false          # gideon-setup sets this to true when the owner approves the blueprint
+setup_complete: false          # gideon-setup sets this to true once configured (before the routine test)
+go_live: false                 # false = scheduled runs are dry runs; set true when the owner says "go live"
+trial_review_date: ""          # D20: when the trial is reviewed (weekly digest)
+model_trial_review_date: ""    # D29: when the model trial is reviewed
 starter_version: "1.0.0"
 starter_repo: ravibanka-em/gideon   # where updates come from (gideon-self-update)
 
 assistant:
   name: Gideon                 # M1: the owner may rename the assistant
   purpose: ""                  # M1: one line
-  approval_prefix: G           # approval refs look like G-1, G-2 ...
+  approval_prefix: G           # approval refs look like G-1, G-2 ... (setup may change it after a rename)
 
 owner:
   name: ""                     # M2
@@ -35,7 +38,7 @@ channel:                       # M7
   details: ""                  # bot name, DM id, address ...
   on_demand_chat: false        # true if a chat routine is fired from the channel
 
-routines: []                   # M8: each {name, schedule, timezone, model, connections, prompt_file}
+routines: []                   # M8: each {name, schedule, timezone, model, connections, prompt_file}; includes the digest day/time
 
 always_approve:                # M9: the owner confirms or edits this list
   - sending any email
@@ -60,12 +63,14 @@ token_plan:                    # M10 (mandatory): nothing scheduled runs until t
   models: {}                   # D29: routine -> model; filled in by setup
   measure_weekly: true         # D30
 
-communication:                 # decisions D11-D16
+communication:                 # decisions D13-D17
   briefing: ""                 # e.g. "08:00 daily; weekly summary on Mondays"
   noise: one-briefing-then-only-new
   urgent: ""                   # what counts as urgent, and how to alert
-  calls: never                 # never | urgent-only | when-waiting (needs a channel that can ring)
-  quiet_hours: ""
+  calls: urgent-only           # D14: urgent-only (★) | when-waiting | never (needs a channel that can ring)
+  quiet_hours: ""               # D17
+  days_off: []                 # D17: e.g. [Sat, Sun]
+  holidays_source: ""          # D17: calendar | a country's public holidays | none
 
 prerequisites: []              # M11: anything else it needs (accounts, files, access)
 
