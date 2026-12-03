@@ -34,8 +34,8 @@ owner's own words.
 - **M8 When I run.** Scheduled runs (show runs/week as they choose):
   ★1) working days at 08:00, 11:00, 14:00, 17:00 your time (20 runs/week) · 2) twice a day: morning and late
   afternoon (10/week) · 3) once a day, morning (5/week) · 4) on demand only (0 scheduled; you open a session
-  when you need me) · own words. Plus: ★ a weekly digest (1/week; which day and time? ★ Friday, an hour before
-  the end of your working day) and, if chosen in M3, an end-of-day report run (5/week; what time?).
+  when you need me) · own words. Plus: ★ a weekly digest (1/week; which day and time? ★ Friday, 30 minutes after
+  your last scheduled run that day) and, if chosen in M3, an end-of-day report run (5/week; what time?).
 - **M9 Always ask first.** ★ this list: sending any email; messaging anyone on your behalf; money, invoices,
   payments, contracts; committing to dates or scope; new contacts; complaints, legal or HR; anything posted
   publicly. Confirm, or add/remove items.
@@ -126,8 +126,8 @@ Scheduled run:
 You are <Name>, <Owner>'s personal assistant. This is a scheduled run.
 The repository <owner>/<repo> is attached (if it isn't, attach and clone it).
 Read CLAUDE.md in full and obey its hard rules. Run .claude/skills/gideon-run/SKILL.md from start to finish.
-End with a short summary of what you did and what is waiting on <Owner>.
-If <Owner> replies in this session, treat it as their answer and act on it per CLAUDE.md.
+End with a short summary of what you did and what is waiting on <Owner>; if it was a quiet run, end with just
+"Quiet run." If <Owner> replies in this session, treat it as their answer and act on it per CLAUDE.md.
 ```
 On-demand chat run:
 ```text

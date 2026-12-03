@@ -83,8 +83,9 @@ it** (see `gideon-run` step 0). Write back what you learn, in the same run:
 - If the memory store is not files (e.g. Notion), the same structure lives there; IDs are in the config.
 
 **Saving memory (files store):** at the end of a run, commit changed memory files and push to `main`
-(`git pull --rebase origin main` first; on a conflict, keep both sides' entries and re-apply your own State
-changes; retry up to 3 times). If the push is still refused, push to the branch `memory-pending` and tell the
+(`git pull --rebase origin main` first; on a conflict, keep both sides' entries; in `state.json` re-apply your
+own changes to the pulled values (add your +1 to `runs_this_week`, merge lists, keep the newer timestamps);
+retry up to 3 times). If the push is still refused, push to the branch `memory-pending` and tell the
 owner once (likely cause: the Claude GitHub app lacks access to this repository; see `docs/install.md`,
 Troubleshooting). Every run first merges `memory-pending` into `main` if that branch exists. Never rewrite
 history or force-push.

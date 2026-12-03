@@ -50,8 +50,9 @@ remove this run's claim, and keep it under 3,000 characters. Never write notes o
   verify delivery of every message you send.
 
 ## 0a. Quick check (scheduled runs, if `token_plan.quick_exit`)
-In parallel, with small reads: the owner's new messages (chat tool) or answers recorded in memory since
-`last_run_utc` (Claude app), new mail since `last_run_utc` minus 10
+In parallel, with small reads: the owner's new messages (chat tool) or, for the Claude app, approvals answered
+but not yet executed (Status Approved/Edited in `approvals.md`; answers already carried out by the session that
+recorded them don't count), new mail since `last_run_utc` minus 10
 minutes (list only), `open-loops.md` items due now, Pending items in `approvals.md`, must-do items for this run
 (the briefing time, a missed briefing, the report run, the digest day, overdue `promises`, `delivery_failures`),
 and any responsibility due now. A check whose tool isn't configured counts as "nothing new", not as a
@@ -78,8 +79,9 @@ failure. **If nothing is new or due:** append a Run Log row ("Quiet run"), set
      with an ID; long detail goes in `memory/rules-detail.md`. Confirm in one line.
    - **Questions and ad-hoc tasks:** do them now if quick; otherwise acknowledge and add to `open-loops.md`.
      Record repeatable ones as playbooks (`gideon-playbooks`).
-   - **"Build an agent…", "pause/resume/retire <agent>", answers to setup or build questions** →
-     `gideon-agent-builder`. **"Change my settings"** → `gideon-setup` step 6. **"Merge it" / "update
+   - **"Routines done", "go live", "set yourself up", answers to setup questions** → `gideon-setup` (sections
+     3–5). **"Build an agent…", "pause/resume/retire <agent>", answers to agent-build questions** →
+     `gideon-agent-builder`. **"Change my settings"** → `gideon-setup` "Changing settings later". **"Merge it" / "update
      yourself"** → `gideon-self-update`. **"Pause" / "stop"** → set `paused`, confirm, stop.
    - Anything starting with **URGENT** → handle first.
    - Reply to each with a proper answer or 👍. No automatic "Noted".
@@ -124,7 +126,8 @@ Propose updates as approvals; apply only after ✅. Only the fields you need; at
 
 ## 5. Open loops and reminders
 For loops due now: if the other person already replied, close it; otherwise propose a polite nudge (approval
-needed until the owner raises the level). Reminders for the owner are sent when their date arrives. After two
+needed until the owner raises the level). Reminders for the owner are sent when their date arrives; for
+repeating reminders (Repeats set), move Next follow-up to the next occurrence instead of closing. After two
 nudges, ask the owner.
 
 ## 5b. Sub-agents (if any are in `memory/agents.md` and D18 chose monitoring)
@@ -146,7 +149,8 @@ At most one per hour for the same items; none during calendar meetings unless ur
 
 ## 7. Close
 - **Stay silent unless there's something new.** Runs after the briefing send one batched message only for new
-  things that need the owner. Never repeat items already reported; never send "nothing new". (The briefing is
+  things that need the owner. On the Claude-app channel the run's final message *is* the message: for a quiet
+  or nothing-new run, end with just "Quiet run." and nothing else. Never repeat items already reported; never send "nothing new". (The briefing is
   the exception: it's always sent.)
 - Chat runs, the report and the digest also do this step (Run Log row, State, save). The digest sets
   `last_digest_utc`.

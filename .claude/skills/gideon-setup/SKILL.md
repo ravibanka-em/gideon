@@ -11,7 +11,7 @@ reason in one line when it helps the owner decide.
 
 ## 0. Before the first question
 1. Read `config/assistant.yaml`. If `setup_complete` is true and the owner said "change my settings", jump to
-   step 6.
+   "Changing settings later" at the end.
 2. **Check what this account has, quietly** (no questions yet):
    - which connections are available to this session (look at the available MCP tools: email, calendar, chat,
      notes, task tools...) and, where a tool can tell you, which account each is signed in as;
@@ -38,14 +38,18 @@ reason in one line when it helps the owner decide.
 - **Decisions (D1–D30):** may be skipped one at a time, or all remaining with "use your defaults for the rest":
   then use ★ and mark each "assumed". The token decisions (D22–D30) are shown with their effect on usage.
 - After M8 (schedule) and again after D29 (models), show a **usage estimate**: scheduled runs per week, and a
-  steps-per-week range (low = runs × quiet-run target, high = runs × busy-run target; with a single daily run,
-  use the busy target, since that run is the briefing and won't exit early), so the owner sees what they're
-  choosing.
+  steps-per-week range (low = runs × quiet-run target, high = runs × busy-run target; the first run of the day,
+  the report and the digest always use the busy target, since they never exit early), so the owner sees what
+  they're choosing.
 
 ## 1b. Check for conflicts (before the blueprint)
-Look for answers that can't all be honoured, e.g. a job "weekly on Sundays" with "working days only"; holidays
-"from your calendar" with no calendar connected; calls chosen with a channel that can't ring; a cap lower than
-the runs the schedule needs. Ask about each, one per message, with options (★ the least surprising fix). Never
+Look for answers that can't all be honoured, e.g.:
+- a job on a day with no scheduled run (e.g. "weekly on Saturdays" with "working days only"): add a run that day
+  and raise the cap, or move the job;
+- a routine outside working hours (e.g. a report after the working day ends) vs "after-hours items wait";
+- two routines at the same time (e.g. the digest and a scheduled run): ★ move one 30 minutes later;
+- holidays "from your calendar" with no calendar connected; calls chosen with a channel that can't ring;
+- a cap lower than the runs the schedule needs. Ask about each, one per message, with options (★ the least surprising fix). Never
 silently pick one.
 
 ## 2. Blueprint
@@ -64,12 +68,13 @@ Send it: "Your blueprint is ready (docs/my-blueprint.md, summary below). Change 
 **set yourself up**." Include a 10–15 line summary in the message.
 
 ## 3. Configure (only after the owner says "set yourself up")
-1. **Config:** fill `config/assistant.yaml` from the answers (keep `setup_complete: false` until step 5).
+1. **Config:** fill `config/assistant.yaml` from the answers (keep `setup_complete: false` until step 6).
 2. **Rename (if the owner chose a new name):** in CLAUDE.md change the title line ("# Gideon: …" → "# <Name>:
    …"); the first paragraph already reads the name from config. Use the new name in routine names and prompts
    and in `memory/README.md`'s first line. Skill folder names stay `gideon-*`. Offer to change
    `approval_prefix` to the new name's first letter (★ keep "G" if the owner doesn't mind). Everything else
-   personal stays in config and memory.
+   personal stays in config and memory. In `memory/README.md` replace "Gideon" with the new name in the
+   first paragraph.
 3. **Memory:** if the store is files, fill the files in `memory/`:
    - `responsibilities.md` from M3 (+ chosen optional jobs), each with cadence and level;
    - `rules.md` with the owner's stated preferences (Active) and the chosen decisions that act as rules;
@@ -85,10 +90,7 @@ Send it: "Your blueprint is ready (docs/my-blueprint.md, summary below). Change 
 5. **Learn before go-live** (if D11 allows): read the owner's sent messages/email in the agreed window with the
    chosen connections, and seed People, Style Examples and **Proposed** rules. Show the owner the proposed rules
    as one list to approve.
-6. **Changing settings later:** ask only about what the owner wants to change (same format, same ★), update
-   config, memory and routine prompts consistently, and list the changes.
-7. Set `setup_complete: true` (keep `go_live: false`), set `trial_review_date` and `model_trial_review_date`
-   from D20/D29, commit (`Set up <name> for <owner>`) and push to `main`. From now on runs work, in dry-run mode
+6. Set `setup_complete: true` (keep `go_live: false`; the trial dates are set at go-live), commit (`Set up <name> for <owner>`) and push to `main`. From now on runs work, in dry-run mode
    until go-live.
 
 ## 4. Steps only the owner can do (Part E in `docs/install.md`)
@@ -107,7 +109,14 @@ anything wrong.
 ## 5. Finish
 - If D19 chose a dry run: run `gideon-run` once in **dry-run mode** on the last week of data and show the owner
   what it would have done.
-- Ask the owner to say **go live**. On "go live": set `go_live: true`, commit and push.
+- Ask the owner to say **go live**. On "go live": set `go_live: true`, set `trial_review_date` and
+  `model_trial_review_date` (go-live date + the trial length from D20/D29), reset `runs_this_week` to 0 (setup
+  test runs don't count), commit and push.
 - Tell the owner it's live, what happens next (first briefing time, digest day, trial review date), and three
   things they can say: "pause", "change my settings", "build an agent for …".
 - Remove `memory/setup-progress.md` (the blueprint keeps the record).
+
+## Changing settings later ("change my settings")
+Ask only about what the owner wants to change (same format, same ★; run the conflict check for the changed
+answers), update config, memory and routine prompts consistently, give exact steps for any routine change, list
+the changes, commit and push.
