@@ -1,0 +1,95 @@
+---
+name: gideon-setup
+description: First-time setup of the Gideon personal assistant, and later changes to its settings. Interviews the owner one question at a time (11 mandatory questions, then 30 decisions with options, including the token plan), writes a blueprint for approval, then configures itself (config, memory, routine prompts) and guides the owner through the steps only they can do. Use when setup_complete is false, or when the owner says "set me up" or "change my settings".
+---
+
+# Gideon setup
+
+The question bank is in `questions.md` next to this file. The ★ recommended answers and the reasons behind them
+come from `docs/legacy-jarvis-memory.md` (what worked for Jarvis, the assistant Gideon is based on). Quote a
+reason in one line when it helps the owner decide.
+
+## 0. Before the first question
+1. Read `config/assistant.yaml`. If `setup_complete` is true and the owner said "change my settings", jump to
+   step 6.
+2. **Check what this account has, quietly** (no questions yet):
+   - which connections are available to this session (look at the available MCP tools: email, calendar, chat,
+     notes, task tools...) and, where a tool can tell you, which account each is signed in as;
+   - whether git can push to this repository (`git push --dry-run origin HEAD:main` after a first commit, or
+     check `git remote -v` and the session's GitHub access);
+   - whether you can see routines (`list_triggers` or similar). Usually the owner creates routines in the web
+     page, so plan for that.
+3. Greet the owner in two or three lines: what Gideon is, that setup is about 11 required questions plus up to
+   30 choices (most have a recommended answer they can just ✅), that nothing runs or is sent until they approve
+   the blueprint, and that they can say "pause setup" any time.
+4. Start a setup record in `memory/setup-progress.md` (answers so far, next question). An interview can span
+   several sessions; always continue from there.
+
+## 1. Asking questions
+- **One question per message.** Format:
+  `M3 (required): <question>? Options: 1) … 2) … ★3) … Or answer in your own words.`
+  For decisions: `D14 (your choice): …  Or say "skip" to use ★.`
+- Give a one-line reason for the ★ option when it isn't obvious.
+- Skip anything the owner has already told you, and say what you assumed.
+- Save each answer to `memory/setup-progress.md` right away (`<id>: <answer>`, mark skipped decisions
+  "assumed ★").
+- **Mandatory (M1–M11):** can't be skipped or left blank; "use defaults" doesn't apply; an explicit ✅ on the
+  ★ answer counts. Ask all of them first.
+- **Decisions (D1–D30):** may be skipped one at a time, or all remaining with "use your defaults for the rest":
+  then use ★ and mark each "assumed". The token decisions (D22–D30) are shown with their effect on usage.
+- After M8 (schedule) and again after D29 (models), show a **usage estimate**: scheduled runs per week, and a
+  rough steps-per-week figure (runs × step targets), so the owner sees what they're choosing.
+
+## 2. Blueprint
+When all mandatory questions are answered and every decision is answered, skipped or assumed, write
+`docs/my-blueprint.md`:
+- name, purpose, owner summary, jobs with cadence and autonomy level;
+- instruction-givers, always-approve list, never-do list;
+- memory store and layout; connections (account, read/write, which routines use each); never-use list;
+- channel; routines (name, schedule, model, connections); **token plan** (weekly cap, what happens at the cap,
+  step targets, usage estimate, all D22–D30 choices);
+- communication (briefing, noise, urgent, calls, quiet hours, days off);
+- learning, playbooks, sub-agents, dry run, trial, self-update;
+- **every decision, with assumed ones marked**;
+- **steps only the owner can do** (routines, connections, tokens for a chat bot).
+Send it: "Your blueprint is ready (docs/my-blueprint.md, summary below). Change anything you like, then say
+**set yourself up**." Include a 10–15 line summary in the message.
+
+## 3. Configure (only after the owner says "set yourself up")
+1. **Config:** fill `config/assistant.yaml` from the answers (keep `setup_complete: false` until step 5).
+2. **CLAUDE.md:** replace nothing in the rules; only update the name if renamed (the name appears as "Gideon"
+   in the title and section 0: change those lines). Everything personal stays in config and memory.
+3. **Memory:** if the store is files, fill the files in `memory/`:
+   - `responsibilities.md` from M3 (+ chosen optional jobs), each with cadence and level;
+   - `rules.md` with the owner's stated preferences (Active) and the chosen decisions that act as rules;
+   - `people.md` with anyone named; `state.json` reset (see `gideon-run` step 0 for keys);
+   - `agents.md` (empty registry), `approvals.md` (next ref = 1).
+   If the store is Notion or another tool: create the same structure there (one database or page per file),
+   put every ID in `config.memory.ids`, and keep `state` small (live values only).
+4. **Routine prompts:** for each routine write `docs/routines/<name>.md` with the exact prompt (template in
+   `questions.md` → "Routine prompts"), schedule, time zone, model and the connections to tick and untick.
+5. **Learn before go-live** (if D11 allows): read the owner's sent messages/email in the agreed window with the
+   chosen connections, and seed People, Style Examples and **Proposed** rules. Show the owner the proposed rules
+   as one list to approve.
+6. **Changing settings later:** ask only about what the owner wants to change (same format, same ★), update
+   config, memory and routine prompts consistently, and list the changes.
+7. Commit (`Set up <name> for <owner>`) and push to `main`.
+
+## 4. Steps only the owner can do
+Send numbered steps, one routine per message if there are several, and wait for "done":
+1. Open **claude.ai/code/routines** → **New routine**.
+2. Name, prompt (paste from `docs/routines/<name>.md`), repository (this one), schedule with time zone, model.
+3. Connectors: tick exactly the ones listed for that routine; untick everything else.
+4. For an on-demand chat routine: also turn on the API trigger and paste its token into the chat bot's
+   handler (the owner pastes it; never ask for a token in chat).
+5. Save, then say "done".
+Then verify what you can (`list_triggers` / `get_trigger` if available: schedule, repo, model, connectors) and
+ask the owner to press **Run now** once on each routine. Read the Run Log row it writes and fix anything wrong.
+
+## 5. Finish
+- If D19 chose a dry run: run `gideon-run` once in **dry-run mode** (read and propose only; nothing sent,
+  no drafts created) on the last week of data, and show the owner what it would have done.
+- Set `setup_complete: true`, commit and push.
+- Tell the owner it's live, what happens next (first briefing time, digest day, trial review date), and three
+  things they can say: "pause", "change my settings", "build an agent for …".
+- Remove `memory/setup-progress.md` (the blueprint keeps the record).

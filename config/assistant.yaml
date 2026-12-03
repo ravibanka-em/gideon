@@ -1,0 +1,72 @@
+# Gideon configuration. Filled in by the gideon-setup skill; change it by saying "change my settings".
+# Never put passwords, tokens or API keys in this file: it lives in your repository.
+
+setup_complete: false          # gideon-setup sets this to true when the owner approves the blueprint
+starter_version: "1.0.0"
+starter_repo: ravibanka-em/gideon   # where updates come from (gideon-self-update)
+
+assistant:
+  name: Gideon                 # M1: the owner may rename the assistant
+  purpose: ""                  # M1: one line
+  approval_prefix: G           # approval refs look like G-1, G-2 ...
+
+owner:
+  name: ""                     # M2
+  preferred_name: ""
+  timezone: ""                 # IANA, e.g. Europe/London
+  working_hours: ""            # e.g. "Mon-Fri 09:00-18:00"
+  roles: []                    # e.g. ["freelance designer", "parent", "running a side project"]
+  chat_user_id: ""             # the owner's id in the chat channel, if one is used (M7)
+
+jobs: []                       # M3: starting responsibilities; the live list is memory/responsibilities.md
+
+instructions_from: [owner]     # M4: who may give instructions (default: the owner only)
+
+memory:
+  store: files                 # M5: files (default) | notion | google-sheets | other
+  location: memory/            # for files; for other stores, the page/database IDs below
+  ids: {}                      # e.g. notion page and data source IDs, filled in by setup
+
+connections: []                # M6: each {name, account, access: read|write, used_by: [routines]}
+never_use: []                  # connections signed in as someone else, or not wanted
+
+channel:                       # M7
+  type: claude-app             # claude-app (default) | slack | telegram | email-to-self | other
+  details: ""                  # bot name, DM id, address ...
+  on_demand_chat: false        # true if a chat routine is fired from the channel
+
+routines: []                   # M8: each {name, schedule, timezone, model, connections, prompt_file}
+
+always_approve:                # M9: the owner confirms or edits this list
+  - sending any email
+  - messaging anyone on the owner's behalf
+  - money, invoices, payments, contracts
+  - committing to dates or scope
+  - new contacts
+  - complaints, legal or HR matters
+  - anything posted publicly
+
+token_plan:                    # M10 (mandatory): nothing scheduled runs until this is set
+  weekly_run_cap: 0            # max scheduled runs per week (0 = not set yet)
+  step_targets: {chat: 10, quiet_run: 8, busy_run: 25}
+  on_cap: quick-check-only     # quick-check-only (default) | pause-and-ask | warn-only
+  quick_exit: true             # D22
+  load_memory_when_needed: true  # D23
+  efficient_runs: true         # D24
+  connections_per_routine: true  # D25
+  short_instructions: true     # D26
+  compact_rules: true          # D27
+  small_reads: true            # D28
+  models: {}                   # D29: routine -> model; filled in by setup
+  measure_weekly: true         # D30
+
+communication:                 # decisions D11-D16
+  briefing: ""                 # e.g. "08:00 daily; weekly summary on Mondays"
+  noise: one-briefing-then-only-new
+  urgent: ""                   # what counts as urgent, and how to alert
+  calls: never                 # never | urgent-only | when-waiting (needs a channel that can ring)
+  quiet_hours: ""
+
+prerequisites: []              # M11: anything else it needs (accounts, files, access)
+
+decisions: {}                  # every decision D1-D30: answer + "assumed" if the owner skipped it
